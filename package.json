@@ -1,0 +1,12 @@
+{
+  "name": "dusty",
+  "version": "0.1.0",
+  "description": "A tiny you, living in your room. Take care of them, and you take care of yourself.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "start": "node serve.js",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=20" }
+}

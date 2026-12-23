@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dusty</title>
+  <meta name="description" content="A tiny you, living in your room. Take care of them, and you take care of yourself.">
+  <meta name="theme-color" content="#263238">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="src/app.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Dusty</h1>
+    <p id="me-line"><b id="me-name"></b> <span id="me-mood"></span></p>
+    <button id="chores-open" type="button" aria-expanded="false" aria-controls="sheet">Chores</button>
+    <button id="menu-open" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+    <div id="menu" hidden>
+      <button id="dress" type="button">Change clothes</button>
+      <button id="room-open" type="button">Use my real room</button>
+      <button id="remind-open" type="button">Reminders</button>
+      <button id="share" type="button">Save picture</button>
+      <button id="pause" type="button" aria-pressed="false">Going away</button>
+      <button id="mute" type="button" aria-pressed="false">Mute sounds</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="game">
+      <div class="stage">
+        <div class="frame">
+          <canvas id="photo" width="960" height="640" hidden aria-hidden="true"></canvas>
+          <canvas id="room" role="img" aria-label="A pixel art room"></canvas>
+        </div>
+        <div id="choices" role="group" hidden></div>
+      </div>
+      <p id="caption"></p>
+      <div id="needs" role="group" aria-label="Look after yourself"></div>
+    </div>
+  </main>
+
+  <section id="sheet" aria-labelledby="list-title" hidden>
+    <div class="list-head">
+      <h2 id="list-title">Chores</h2>
+      <button id="add" type="button">Add a chore</button>
+      <button id="sheet-close" type="button">Close</button>
+    </div>
+    <ul id="chores"></ul>
+  </section>
+
+  <div id="toast" role="status"><span></span><button type="button" hidden>Undo</button></div>
+
+  <dialog id="welcome" aria-labelledby="welcome-title">
+    <form method="dialog">
+      <h2 id="welcome-title">How is your home right now?</h2>
+      <p>Pick the chores you want to track. Your pixel home gets messy as they come due, and tidy again when you do them.</p>
+      <ul id="presets"></ul>
+      <div class="actions"><button class="primary" value="ok">Move in</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="maker" aria-labelledby="maker-title">
+    <form method="dialog">
+      <h2 id="maker-title">Make a tiny you</h2>
+      <p>They live in your room. When you eat, drink or sleep for real, tap it here and they do it too.</p>
+      <div class="maker">
+        <div class="preview"><canvas width="44" height="56" role="img" aria-label="Your character"></canvas><button id="shuffle" type="button">Surprise me</button></div>
+        <div id="looks"><label>Name <input name="name" required maxlength="20" autocomplete="off"></label></div>
+      </div>
+      <div class="actions"><button class="primary" value="save">Looks like me</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="photo-dialog" aria-labelledby="photo-title">
+    <form method="dialog">
+      <h2 id="photo-title">Use your real room</h2>
+      <p>Take a photo when it’s tidy, and Dusty adds the mess. The photo stays in this browser and is never uploaded.</p>
+      <label class="file">Choose or take a photo <input id="photo-file" type="file" accept="image/*"></label>
+      <p id="photo-error" class="error" role="alert"></p>
+      <div id="photo-setup" hidden>
+        <fieldset><legend>Pick a thing, then tap where it goes</legend><div id="things"></div></fieldset>
+        <div class="frame"><canvas id="setup-photo" width="960" height="640"></canvas><canvas id="setup-room" tabindex="0" role="img" aria-label="Your photo. Use the arrow keys to move the chosen thing."></canvas></div>
+        <label id="slide-label">Slide the photo <input id="slide" type="range" min="0" max="100"></label>
+        <label>Look <select id="look"><option value="real">Real photo</option><option value="retro">Retro pixels</option></select></label>
+      </div>
+      <div class="actions">
+        <button id="photo-remove" class="danger" type="button">Remove photo</button>
+        <button id="photo-cancel" type="button">Keep the pixel room</button>
+        <button id="photo-save" class="primary" value="save">Use this room</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="reminders" aria-labelledby="remind-title">
+    <form method="dialog">
+      <h2 id="remind-title">Let them call for you</h2>
+      <h3>Daily calendar reminder</h3>
+      <p>Rings even when Dusty is closed. Pick times, then open the file to add it to your calendar.</p>
+      <div class="times">
+        <label>Morning <input type="time" value="09:00"></label>
+        <label>Afternoon <input type="time" value="14:00"></label>
+        <label>Evening <input type="time" value="20:00"></label>
+      </div>
+      <button id="calendar" type="button">Get calendar file</button>
+      <h3>Notifications</h3>
+      <p>Only while Dusty is open in another tab or in the background. Quiet from 10 pm to 8 am.</p>
+      <button id="notify" type="button" aria-pressed="false">Turn on notifications</button>
+      <p id="remind-message" role="status"></p>
+      <div class="actions"><button class="primary" value="ok">Close</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="editor" aria-labelledby="editor-title">
+    <form method="dialog">
+      <h2 id="editor-title">Add a chore</h2>
+      <label>Name <input name="name" required maxlength="60" autocomplete="off" placeholder="Clean the fridge"></label>
+      <label>How often, in days <input name="every" type="number" min="1" max="365" step="1" required></label>
+      <label>Where the mess shows <select name="spot"></select></label>
+      <div class="actions">
+        <button class="danger" id="delete" type="button">Delete</button>
+        <button id="cancel" type="button">Cancel</button>
+        <button class="primary" value="save">Save</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

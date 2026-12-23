@@ -1,0 +1,11 @@
+{
+  "name": "Dusty",
+  "short_name": "Dusty",
+  "description": "A tiny you, living in your room. Take care of them, and you take care of yourself.",
+  "id": "./",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#dce8e3",
+  "theme_color": "#263238",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
